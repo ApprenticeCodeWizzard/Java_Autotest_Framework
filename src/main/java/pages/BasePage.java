@@ -153,7 +153,7 @@ public abstract class BasePage {
     }
 
     protected String normalizeText(String text) {
-        String withRegularSpaces = text.replace(' ', ' ');
+        String withRegularSpaces = text.replace('\u00A0', ' ');
         return withRegularSpaces.replaceAll("\\s+", " ").trim();
     }
 
