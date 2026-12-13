@@ -40,7 +40,7 @@ public class JobSearchPage extends BasePage {
     }
 
     public void selectLocation(String location) {
-        click(findVisible(countryDropdowns, "Country dropdown"), "Country dropdown");
+        clickFirstVisible(countryDropdowns, "Country dropdown");
         type(countryInput, location, "Country input");
         click(findVisibleOption(location), "Location option '" + location + "'");
     }

@@ -65,6 +65,10 @@ public abstract class BasePage {
                 }));
     }
 
+    protected void clickFirstVisible(List<WebElement> elements, String elementName) {
+        click(findVisible(elements, elementName), elementName);
+    }
+
     protected void type(WebElement element, String text, String elementName) {
         step("Type '" + text + "' into " + elementName, () -> waitFor(elementName + " did not accept input")
                 .ignoring(ElementNotInteractableException.class)

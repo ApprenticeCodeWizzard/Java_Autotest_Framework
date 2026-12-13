@@ -1,7 +1,6 @@
 package tests;
 
 import framework.assertions.LoggedAssertions;
-import io.qameta.allure.Description;
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
@@ -11,7 +10,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import pages.DynamicLoadingPage;
 
-@Epic("The Internet (herokuapp)")
+@Epic("herokuapp")
 @Feature("Dynamic loading")
 public class DynamicLoadingTest extends BaseTest {
 

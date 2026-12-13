@@ -13,26 +13,12 @@ public final class LoggedAssertions {
     }
 
     public static void checkEquals(Object expected, Object actual, String description) {
-        Allure.step("Check: " + description, () -> {
-            try {
-                Assertions.assertEquals(expected, actual, description);
-                LOG.info("CHECK PASSED: {} | value: '{}'", description, actual);
-            } catch (AssertionError e) {
-                LOG.error("CHECK FAILED: {} | expected: '{}', actual: '{}'", description, expected, actual);
-                throw e;
-            }
-        });
+        LOG.info("Check: {} | expected: '{}', actual: '{}'", description, expected, actual);
+        Allure.step("Check: " + description, () -> Assertions.assertEquals(expected, actual, description));
     }
 
     public static void checkTrue(boolean condition, String description) {
-        Allure.step("Check: " + description, () -> {
-            try {
-                Assertions.assertTrue(condition, description);
-                LOG.info("CHECK PASSED: {}", description);
-            } catch (AssertionError e) {
-                LOG.error("CHECK FAILED: {}", description);
-                throw e;
-            }
-        });
+        LOG.info("Check: {} | actual: {}", description, condition);
+        Allure.step("Check: " + description, () -> Assertions.assertTrue(condition, description));
     }
 }

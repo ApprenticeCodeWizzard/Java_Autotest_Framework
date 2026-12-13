@@ -16,7 +16,7 @@ public class CareersPage extends BasePage {
     }
 
     public JobSearchPage startJobSearch() {
-        click(findVisible(startSearchButtons, "Start Your Search Here button"), "Start Your Search Here button");
+        clickFirstVisible(startSearchButtons, "Start Your Search Here button");
         JobSearchPage jobSearchPage = new JobSearchPage(driver);
         jobSearchPage.acceptCookies();
         return jobSearchPage;

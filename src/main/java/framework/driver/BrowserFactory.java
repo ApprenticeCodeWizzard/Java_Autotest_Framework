@@ -48,7 +48,6 @@ public final class BrowserFactory {
 
         ChromeOptions options = new ChromeOptions();
         options.setExperimentalOption("prefs", prefs);
-        options.addArguments("--window-size=" + config.getWindowWidth() + "," + config.getWindowHeight());
         if (config.isHeadless()) {
             options.addArguments("--headless=new");
         }
@@ -64,7 +63,6 @@ public final class BrowserFactory {
         options.addPreference("browser.download.always_ask_before_handling_new_types", false);
         options.addPreference("browser.helperApps.neverAsk.saveToDisk", DOWNLOADABLE_MIME_TYPES);
         options.addPreference("pdfjs.disabled", true);
-        options.addArguments("--width=" + config.getWindowWidth(), "--height=" + config.getWindowHeight());
         if (config.isHeadless()) {
             options.addArguments("-headless");
         }

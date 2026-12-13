@@ -38,7 +38,7 @@ public class HomePage extends BasePage {
     }
 
     public InsightsPage openInsights() {
-        click(findVisible(insightsLinks, "Insights link"), "Insights link");
+        clickFirstVisible(insightsLinks, "Insights link");
         InsightsPage insightsPage = new InsightsPage(driver);
         insightsPage.pauseCarouselAutoplay();
         insightsPage.acceptCookies();
@@ -46,7 +46,7 @@ public class HomePage extends BasePage {
     }
 
     public CareersPage openCareers() {
-        click(findVisible(careersLinks, "Careers link"), "Careers link");
+        clickFirstVisible(careersLinks, "Careers link");
         return new CareersPage(driver);
     }
 }

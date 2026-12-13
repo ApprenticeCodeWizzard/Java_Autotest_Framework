@@ -1,28 +1,48 @@
 package framework.config;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.Reader;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.Duration;
-import java.util.Properties;
+import java.util.ResourceBundle;
 
 public final class ConfigurationManager {
 
-    private static final String CONFIG_FILE = "config.properties";
+    private static final String CONFIG_NAME = "config";
 
     private static ConfigurationManager instance;
 
-    private final Properties properties;
+    private final ResourceBundle bundle;
+
+    private final Browser browser;
+    private final boolean headless;
+    private final int windowWidth;
+    private final int windowHeight;
+    private final String epamUrl;
+    private final String herokuappUrl;
+    private final Duration explicitTimeout;
+    private final Duration pageLoadTimeout;
+    private final Duration cookieBannerTimeout;
+    private final Duration downloadTimeout;
+    private final Path downloadDir;
+    private final Path screenshotDir;
 
     private ConfigurationManager() {
-        properties = loadProperties();
-        validateConfigValues();
+        bundle = ResourceBundle.getBundle(CONFIG_NAME);
+
+        browser = Browser.fromName(readString("browser"));
+        headless = readBoolean("headless");
+        windowWidth = readPositiveInt("window.width");
+        windowHeight = readPositiveInt("window.height");
+        epamUrl = readString("epam.url");
+        herokuappUrl = readString("herokuapp.url");
+        explicitTimeout = readSeconds("timeout.explicit.seconds");
+        pageLoadTimeout = readSeconds("timeout.page.load.seconds");
+        cookieBannerTimeout = readSeconds("timeout.cookie.banner.seconds");
+        downloadTimeout = readSeconds("timeout.download.seconds");
+        downloadDir = readPath("download.dir");
+        screenshotDir = readPath("screenshot.dir");
     }
 
-    public static synchronized ConfigurationManager getInstance() {
+    public static ConfigurationManager getInstance() {
         if (instance == null) {
             instance = new ConfigurationManager();
         }
@@ -30,104 +50,74 @@ public final class ConfigurationManager {
     }
 
     public Browser getBrowser() {
-        return Browser.fromName(getString("browser"));
+        return browser;
     }
 
     public boolean isHeadless() {
-        return getBoolean("headless");
+        return headless;
     }
 
     public int getWindowWidth() {
-        return getPositiveInt("window.width");
+        return windowWidth;
     }
 
     public int getWindowHeight() {
-        return getPositiveInt("window.height");
+        return windowHeight;
     }
 
     public String getEpamUrl() {
-        return getString("epam.url");
+        return epamUrl;
     }
 
     public String getHerokuappUrl() {
-        return getString("herokuapp.url");
+        return herokuappUrl;
     }
 
     public Duration getExplicitTimeout() {
-        return getSeconds("timeout.explicit.seconds");
+        return explicitTimeout;
     }
 
     public Duration getPageLoadTimeout() {
-        return getSeconds("timeout.page.load.seconds");
+        return pageLoadTimeout;
     }
 
     public Duration getCookieBannerTimeout() {
-        return getSeconds("timeout.cookie.banner.seconds");
+        return cookieBannerTimeout;
     }
 
     public Duration getDownloadTimeout() {
-        return getSeconds("timeout.download.seconds");
+        return downloadTimeout;
     }
 
     public Path getDownloadDir() {
-        return getPath("download.dir");
+        return downloadDir;
     }
 
     public Path getScreenshotDir() {
-        return getPath("screenshot.dir");
+        return screenshotDir;
     }
 
     @Override
     public String toString() {
-        return "browser=" + getBrowser()
-                + ", headless=" + isHeadless()
-                + ", window=" + getWindowWidth() + "x" + getWindowHeight()
-                + ", explicitTimeout=" + getExplicitTimeout().toSeconds() + "s";
+        return "browser=" + browser
+                + ", headless=" + headless
+                + ", window=" + windowWidth + "x" + windowHeight
+                + ", explicitTimeout=" + explicitTimeout.toSeconds() + "s";
     }
 
-    private void validateConfigValues() {
-        getBrowser();
-        isHeadless();
-        getWindowWidth();
-        getWindowHeight();
-        getEpamUrl();
-        getHerokuappUrl();
-        getExplicitTimeout();
-        getPageLoadTimeout();
-        getCookieBannerTimeout();
-        getDownloadTimeout();
-        getDownloadDir();
-        getScreenshotDir();
-    }
-
-    private Properties loadProperties() {
-        InputStream stream = ConfigurationManager.class.getClassLoader().getResourceAsStream(CONFIG_FILE);
-        if (stream == null) {
-            throw new IllegalStateException("Configuration file not found on classpath: " + CONFIG_FILE);
-        }
-        Properties loaded = new Properties();
-        try (Reader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
-            loaded.load(reader);
-        } catch (IOException e) {
-            throw new IllegalStateException("Could not read configuration file: " + CONFIG_FILE, e);
-        }
-        return loaded;
-    }
-
-    private String getString(String key) {
+    private String readString(String key) {
         String fromCommandLine = System.getProperty(key);
         if (fromCommandLine != null && !fromCommandLine.isBlank()) {
             return fromCommandLine.trim();
         }
-        String fromFile = properties.getProperty(key);
-        if (fromFile == null || fromFile.isBlank()) {
-            throw new IllegalStateException("Missing configuration value '" + key + "' in " + CONFIG_FILE);
+        if (!bundle.containsKey(key) || bundle.getString(key).isBlank()) {
+            throw new IllegalStateException("Missing configuration value '" + key + "' in " + CONFIG_NAME + ".properties");
         }
-        return fromFile.trim();
+        return bundle.getString(key).trim();
     }
 
-    private boolean getBoolean(String key) {
-        String value = getString(key);
+    private boolean readBoolean(String key) {
+        String value = readString(key);
         if (value.equalsIgnoreCase("true")) {
             return true;
         }
@@ -137,8 +127,8 @@ public final class ConfigurationManager {
         throw new IllegalStateException("Configuration value '" + key + "' must be true or false, but was: " + value);
     }
 
-    private int getPositiveInt(String key) {
-        String value = getString(key);
+    private int readPositiveInt(String key) {
+        String value = readString(key);
         int number;
         try {
             number = Integer.parseInt(value);
@@ -151,11 +141,11 @@ public final class ConfigurationManager {
         return number;
     }
 
-    private Duration getSeconds(String key) {
-        return Duration.ofSeconds(getPositiveInt(key));
+    private Duration readSeconds(String key) {
+        return Duration.ofSeconds(readPositiveInt(key));
     }
 
-    private Path getPath(String key) {
-        return Path.of(getString(key)).toAbsolutePath();
+    private Path readPath(String key) {
+        return Path.of(readString(key)).toAbsolutePath();
     }
 }
